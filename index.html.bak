@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>水辺といきものの記録</title>
+<style>
+  :root {
+    --ink: #243a3d; --muted: #6e8080; --paper: #f5f4ee;
+    --card: #fffefa; --line: #dce2dc; --accent: #39766d;
+    --accent-soft: #e6efea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: var(--paper);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Yu Gothic",
+      "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+    line-height: 1.75;
+  }
+  a { color: inherit; }
+  .site-header {
+    padding: 34px 22px 28px; color: #f8f7f0;
+    background: radial-gradient(ellipse at 85% 15%, rgba(255,255,255,.15), transparent 35%),
+      linear-gradient(120deg, #244b4b, #39766d 65%, #78968a);
+  }
+  .header-inner, main, .site-footer { width: min(980px, calc(100% - 36px)); margin-inline: auto; }
+  .eyebrow { margin: 0 0 7px; font-size: .75rem; letter-spacing: .18em; opacity: .8; }
+  h1 { margin: 0; font: 500 clamp(1.8rem, 5vw, 2.8rem) Georgia, "Yu Mincho", serif; letter-spacing: .04em; }
+  .lead { margin: 10px 0 0; color: rgba(255,255,255,.83); font-size: .94rem; }
+  main { padding: 34px 0 70px; }
+  .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .toolbar p { margin: 0; color: var(--muted); font-size: .88rem; }
+  .search { width: min(290px, 100%); padding: 10px 13px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); font: inherit; }
+  .section-heading { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; }
+  .section-heading h2 { margin: 0; font: 500 1.35rem Georgia, "Yu Mincho", serif; }
+  .section-heading span { color: var(--muted); font-size: .78rem; letter-spacing: .08em; }
+  .facility-list { display: grid; gap: 13px; }
+  .facility-row {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 18px;
+    align-items: center; padding: 14px; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--card); transition: border-color .15s, transform .15s;
+  }
+  .facility-row:hover { border-color: #9bb8ad; transform: translateY(-1px); }
+  .facility-thumb { display: block; width: 150px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 7px; background: var(--accent-soft); }
+  .thumb-placeholder { display: grid; place-items: center; color: #78968a; font-size: .8rem; }
+  .facility-main { min-width: 0; }
+  .facility-topline { display: flex; flex-wrap: wrap; gap: 5px 10px; align-items: baseline; }
+  .facility-link { color: var(--accent); font-weight: 700; font-size: 1.08rem; text-decoration: none; }
+  .facility-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .facility-type { color: var(--muted); font-size: .78rem; }
+  .facility-location { margin: 3px 0 5px; color: var(--muted); font-size: .84rem; }
+  .facility-summary { margin: 0; font-size: .9rem; }
+  .facility-stats { margin-top: 8px; color: var(--muted); font-size: .78rem; }
+  .facility-arrow { padding: 0 5px; color: #9aaba3; font-size: 1.35rem; }
+  .empty { padding: 28px; border: 1px dashed var(--line); border-radius: 9px; color: var(--muted); text-align: center; }
+  .back-link { display: inline-block; margin-bottom: 20px; color: var(--accent); font-size: .9rem; text-decoration: none; }
+  .back-link:hover { text-decoration: underline; }
+  .detail-title { margin: 0; font: 500 clamp(1.8rem, 5vw, 2.5rem) Georgia, "Yu Mincho", serif; }
+  .detail-meta { margin: 7px 0 0; color: var(--muted); font-size: .9rem; }
+  .detail-description { max-width: 740px; margin: 22px 0 30px; }
+  .detail-section { margin-top: 32px; }
+  .detail-section h3 { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 1.05rem; font-weight: 650; }
+  .visit-card { margin: 14px 0; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+  .visit-date { color: var(--accent); font-size: .87rem; font-weight: 650; }
+  .visit-title { margin: 5px 0 15px; font-size: 1.08rem; }
+  .visit-content { max-width: 760px; }
+  .visit-text { margin: 12px 0; white-space: pre-line; }
+  .visit-figure { margin: 18px 0 22px; }
+  .visit-figure img { display: block; width: 100%; max-width: 680px; max-height: 520px; object-fit: contain; object-position: left center; border-radius: 7px; background: #eef0eb; }
+  .visit-figure figcaption { max-width: 680px; margin-top: 7px; color: var(--muted); font-size: .84rem; }
+  .image-error { display: none; max-width: 680px; padding: 18px; border: 1px dashed #c5a49a; border-radius: 7px; color: #8b5f54; background: #fbf4f0; font-size: .85rem; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .tag { padding: 3px 9px; border-radius: 99px; background: var(--accent-soft); color: #42685f; font-size: .78rem; }
+  .site-footer { padding: 0 0 30px; color: var(--muted); font-size: .78rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 650px) {
+    .site-header { padding: 27px 18px 23px; }
+    .facility-row { grid-template-columns: 104px minmax(0, 1fr) auto; gap: 11px; padding: 10px; }
+    .facility-thumb { width: 104px; }
+    .facility-link { font-size: 1rem; }
+    .facility-summary { font-size: .82rem; }
+    .toolbar { align-items: stretch; }
+    .search { width: 100%; }
+    .visit-card { padding: 15px; }
+  }
+  @media (max-width: 390px) {
+    .facility-row { grid-template-columns: 1fr auto; }
+    .facility-thumb { width: 100%; aspect-ratio: 16 / 7; grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <p class="eyebrow">FIELD NOTES · AQUARIUMS & ZOOS</p>
+    <h1>施設といきものの記録</h1>
+    <p class="lead">訪れた場所で出会った、生きものと風景の覚え書き。</p>
+  </div>
+</header>
+
+<main>
+  <section id="home-view">
+    <div class="toolbar">
+      <p id="summary"></p>
+      <input id="search" class="search" type="search" placeholder="施設名・場所・メモを検索…" aria-label="施設名・場所・メモを検索">
+    </div>
+    <div class="section-heading"><h2>訪れた施設</h2><span>PLACES</span></div>
+    <div id="facility-list" class="facility-list"></div>
+  </section>
+
+  <section id="detail-view" hidden>
+    <a class="back-link" href="#" id="back-link">← 施設一覧へ戻る</a>
+    <p class="eyebrow" style="color:var(--muted)">FACILITY PROFILE</p>
+    <h2 class="detail-title" id="detail-name"></h2>
+    <p class="detail-meta" id="detail-meta"></p>
+    <p class="detail-description" id="detail-description"></p>
+    <section class="detail-section">
+      <h3>訪問記録</h3>
+      <div id="facility-visits"></div>
+    </section>
+  </section>
+</main>
+<footer class="site-footer">個人の訪問記録</footer>
+
+<!--
+  編集するデータはこのJSON部分です。
+  施設一覧のサムネイルは、訪問記録内の画像ブロックに "thumbnail": true を付けて指定します。
+  詳細ページの文章と画像は content 配列に順番に記述します。
+  type:"text" は文章、type:"image" は画像です。配列の順番がそのまま表示順になります。
+  画像パスはこのHTMLファイルから見た相対パスです。
+-->
+<script id="site-data" type="application/json">
+{
+  "facilities": [
+    {
+      "id": "kamo-aquarium",
+      "name": "鶴岡市立加茂水族館",
+      "type": "水族館",
+      "location": "山形県鶴岡市 荒埼岬",
+      "summary": "クラゲ展示に力を入れた水族館。",
+      "description": "サンゴ水槽で偶然発生したクラゲをきっかけにクラゲに特化し、クラゲ展示種数日本一を誇る水族館。"
+    },
+    {
+      "id": "omoriyama-zoo",
+      "name": "秋田市大森山動物園",
+      "type": "動物園",
+      "location": "秋田県秋田市",
+      "summary": "比較的小規模ながら楽しい展示の多い動物園。レトロなミニ遊園地も併設。",
+      "description": "。"
+    },
+    {
+      "id": "oga-aquarium",
+      "name": "男鹿水族館GAO",
+      "type": "水族館",
+      "location": "秋田県男鹿市",
+      "summary": "コンパクトだが狭さを感じさせない充実した展示の水族館",
+      "description": "ホッキョクグマやペンギンが広い空間で活動する様子を観察できる。男鹿の海大水槽やサンゴ大水槽など、いつまでも見ていて飽きない。"
+    },
+    {
+      "id": "toba-aquarium",
+      "name": "鳥羽水族館",
+      "type": "水族館",
+      "location": "三重県伊勢市",
+      "summary": "海獣の充実した大型水族館。",
+      "description": "日本最大の飼育種類数1200種、25000点の展示を誇る大型水族館。ジュゴンやラッコとも出会える。"
+    },
+    {
+      "id": "umigatari-aquarium",
+      "name": "上越市立水族博物館うみがたり",
+      "type": "水族館",
+      "location": "新潟県上越市",
+      "summary": "上越沖の地形を縮小して再現した大水槽が魅力の水族館。",
+      "description": "新潟の海岸線や佐渡島まで1/10000スケールで造形したうみがたり大水槽は日本海に続く展望を構成しており、下を覗けば多くの魚たちが舞う姿にいつまでも見飽きない。"
+    },
+    {
+      "id": "kushimoto-aquarium",
+      "name": "串本海中公園",
+      "type": "水族館",
+      "location": "和歌山県東牟婁郡串本町",
+      "summary": "海中展望塔を擁し、ウミガメの繁殖にも力を入れる水族館。",
+      "description": "紀伊半島の南端に位置し、現在では貴重な海中展望塔で海の中を覗ける水族館。晴れた日の訪問がおすすめ。"
+    },
+    {
+      "id": "aquamarinfukushima-aquarium",
+      "name": "アクアマリンふくしま",
+      "type": "水族館",
+      "location": "福島県いわき市",
+      "summary": "広大な敷地にさまざまな動植物と出会える多様な展示が魅力の水族館。",
+      "description": "海、川のいきものに加え、小型哺乳類、爬虫類、両生類、鳥類(熱帯アジアの水辺のコーナーで放し飼い)が多数飼育されており、屋内、屋外ともに何度でも楽しめる「環境水族館」。"
+    },
+    {
+      "id": "oarai-aquarium",
+      "name": "アクアワールド茨城県大洗水族館",
+      "type": "水族館",
+      "location": "茨城県東茨城郡大洗町",
+      "summary": "多様なサメの展示が充実した大型水族館。",
+      "description": "サメの種類数が日本一で有名だが、大水槽をイワシをかき分けながら泳ぐウミガメやイルカショーも楽しい。"
+    },
+    {
+      "id": "chitose-aquarium",
+      "name": "サケのふるさと千歳水族館",
+      "type": "水族館",
+      "location": "北海道千歳市",
+      "summary": "千歳川の水中観察窓を設ける、サケを中心とした淡水魚水族館。",
+      "description": "サケ"
+    }
+  ],
+  "visits": [
+    {
+      "facilityId": "kamo-aquarium",
+      "date": "2020-09-27",
+      "title": "初訪問",
+      "content": [
+        {
+          "type": "text",
+          "text": "クラゲ展示で名高いが、入館して最初にお目にかかるのは庄内の川のエリア。渓流を再現した水槽では小さな滝も流れていて、水の音が心地よい。その先には庄内の海、さらに行くとクラネタリウムが続く。"
+        },
+        {
+          "type": "image",
+          "src": "images/加茂水族館/_DSC0974.jpg",
+          "caption": "ミズクラゲ。七工匠25mmが良い仕事をする。",
+          "thumbnail": true
+        },
+        {
+          "type": "text",
+          "text": "。"
+        }
+      ],
+      "highlights": [
+        "クラゲ",
+        "照明",
+        "ケセランパサラン"
+      ]
+    },
+    {
+      "facilityId": "omoriyama-zoo",
+      "date": "2026-11-21",
+      "title": "初訪問",
+      "content": [
+        {
+          "type": "text",
+          "text": "ラクダはずっと座っている。クジャクは指先を追いかける。"
+        }
+      ],
+      "highlights": [
+        "レッサーパンダ",
+        "食事",
+        "行動観察"
+      ]
+    },
+    {
+      "facilityId": "kamo-aquarium",
+      "date": "2023-07-24",
+      "title": "2回目",
+      "content": [
+        {
+          "type": "text",
+          "text": "金魚水槽では印象的な写真を撮れた。"
+        },
+        {
+          "type": "image",
+          "src": "images/加茂水族館/DSC06126.JPG",
+          "caption": "七工匠25mm、背景をつぶせる照明が体色とたなびくひれを際立たせる",
+          "thumbnail": false
+        }
+      ],
+      "highlights": [
+        "金魚",
+        "クラゲ"
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(() => {
+  "use strict";
+  const data = JSON.parse(document.getElementById("site-data").textContent);
+  const facilities = data.facilities || [];
+  const visits = data.visits || [];
+  const homeView = document.getElementById("home-view");
+  const detailView = document.getElementById("detail-view");
+  const facilityList = document.getElementById("facility-list");
+  const search = document.getElementById("search");
+
+  const byDate = (a, b) => b.date.localeCompare(a.date);
+  const formatDate = date => {
+    const [y, m, d] = date.split("-");
+    return `${y}年${Number(m)}月${Number(d)}日`;
+  };
+  const facilityById = id => facilities.find(f => f.id === id);
+  const visitsFor = id => visits.filter(v => v.facilityId === id).sort(byDate);
+
+  // その施設の訪問記録にある画像のうち、thumbnail:true の最初の画像を採用
+  function thumbnailFor(facilityId) {
+    for (const visit of visitsFor(facilityId)) {
+      for (const block of (visit.content || [])) {
+        if (block.type === "image" && block.thumbnail && block.src) return block.src;
+      }
+    }
+    return "";
+  }
+
+  function renderHome() {
+    const query = search.value.trim().toLocaleLowerCase();
+    const rows = facilities.filter(f => {
+      const related = visitsFor(f.id);
+      const searchable = [
+        f.name, f.type, f.location, f.summary, f.description,
+        ...related.flatMap(v => [v.title, ...(v.content || []).filter(b => b.type === "text").map(b => b.text)])
+      ].join(" ").toLocaleLowerCase();
+      return searchable.includes(query);
+    }).sort((a, b) => {
+      const av = visitsFor(a.id)[0]?.date || "";
+      const bv = visitsFor(b.id)[0]?.date || "";
+      return bv.localeCompare(av);
+    });
+
+    document.getElementById("summary").textContent =
+      `${facilities.length}施設 · ${visits.length}回の訪問`;
+    facilityList.replaceChildren();
+
+    if (!rows.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "該当する施設はありません。";
+      facilityList.append(empty);
+      return;
+    }
+
+    rows.forEach(f => {
+      const related = visitsFor(f.id);
+      const latest = related[0]?.date;
+      const row = document.createElement("article");
+      row.className = "facility-row";
+
+      const src = thumbnailFor(f.id);
+      let thumb;
+      if (src) {
+        thumb = document.createElement("img");
+        thumb.className = "facility-thumb";
+        thumb.src = src;
+        thumb.alt = `${f.name}のサムネイル`;
+        thumb.loading = "lazy";
+        thumb.onerror = () => {
+          const placeholder = document.createElement("div");
+          placeholder.className = "facility-thumb thumb-placeholder";
+          placeholder.textContent = "画像を読み込めません";
+          thumb.replaceWith(placeholder);
+        };
+      } else {
+        thumb = document.createElement("div");
+        thumb.className = "facility-thumb thumb-placeholder";
+        thumb.textContent = "NO IMAGE";
+      }
+
+      const main = document.createElement("div");
+      main.className = "facility-main";
+      const topline = document.createElement("div");
+      topline.className = "facility-topline";
+      const link = document.createElement("a");
+      link.className = "facility-link";
+      link.href = `#facility=${encodeURIComponent(f.id)}`;
+      link.textContent = f.name;
+      const type = document.createElement("span");
+      type.className = "facility-type";
+      type.textContent = f.type || "";
+      topline.append(link, type);
+
+      const location = document.createElement("p");
+      location.className = "facility-location";
+      location.textContent = f.location || "";
+      const summary = document.createElement("p");
+      summary.className = "facility-summary";
+      summary.textContent = f.summary || "";
+      const stats = document.createElement("div");
+      stats.className = "facility-stats";
+      stats.textContent = `最終訪問：${latest ? formatDate(latest) : "未訪問"}　·　訪問 ${related.length} 回`;
+      main.append(topline, location, summary, stats);
+
+      const arrow = document.createElement("span");
+      arrow.className = "facility-arrow";
+      arrow.textContent = "›";
+      arrow.setAttribute("aria-hidden", "true");
+      row.append(thumb, main, arrow);
+      facilityList.append(row);
+    });
+  }
+
+  function renderVisitBlock(block, container) {
+    if (block.type === "text") {
+      const p = document.createElement("p");
+      p.className = "visit-text";
+      p.textContent = block.text || "";
+      container.append(p);
+    } else if (block.type === "image") {
+      const figure = document.createElement("figure");
+      figure.className = "visit-figure";
+      const img = document.createElement("img");
+      img.src = block.src || "";
+      img.alt = block.alt || block.caption || "訪問時の写真";
+      img.loading = "lazy";
+      const error = document.createElement("div");
+      error.className = "image-error";
+      error.textContent = `画像を読み込めませんでした：${block.src || "(src未設定)"}　画像ファイルの場所とファイル名を確認してください。`;
+      img.onerror = () => { img.style.display = "none"; error.style.display = "block"; };
+      figure.append(img);
+      if (block.caption) {
+        const caption = document.createElement("figcaption");
+        caption.textContent = block.caption;
+        figure.append(caption);
+      }
+      figure.append(error);
+      container.append(figure);
+    }
+  }
+
+  function renderDetail(id) {
+    const f = facilityById(id);
+    if (!f) { location.hash = ""; return; }
+    document.getElementById("detail-name").textContent = f.name;
+    document.getElementById("detail-meta").textContent =
+      [f.type, f.location].filter(Boolean).join(" · ");
+    document.getElementById("detail-description").textContent = f.description || "";
+
+    const container = document.getElementById("facility-visits");
+    container.replaceChildren();
+    const related = visitsFor(id);
+    if (!related.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty";
+      empty.textContent = "この施設の訪問記録はまだありません。";
+      container.append(empty);
+    }
+    related.forEach(v => {
+      const card = document.createElement("article");
+      card.className = "visit-card";
+      const date = document.createElement("time");
+      date.className = "visit-date";
+      date.dateTime = v.date;
+      date.textContent = formatDate(v.date);
+      card.append(date);
+      if (v.title) {
+        const title = document.createElement("h4");
+        title.className = "visit-title";
+        title.textContent = v.title;
+        card.append(title);
+      }
+      const content = document.createElement("div");
+      content.className = "visit-content";
+      (v.content || []).forEach(block => renderVisitBlock(block, content));
+      card.append(content);
+
+      if (v.highlights?.length) {
+        const tags = document.createElement("div");
+        tags.className = "tag-list";
+        v.highlights.forEach(label => {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = label;
+          tags.append(tag);
+        });
+        card.append(tags);
+      }
+      container.append(card);
+    });
+  }
+
+  function route() {
+    const match = location.hash.match(/^#facility=(.+)$/);
+    if (match) {
+      homeView.hidden = true;
+      detailView.hidden = false;
+      renderDetail(decodeURIComponent(match[1]));
+    } else {
+      detailView.hidden = true;
+      homeView.hidden = false;
+      renderHome();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  search.addEventListener("input", renderHome);
+  document.getElementById("back-link").addEventListener("click", e => {
+    e.preventDefault();
+    location.hash = "";
+  });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>

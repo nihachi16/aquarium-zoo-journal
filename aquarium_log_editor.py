@@ -34,7 +34,7 @@ import flet as ft
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-DEFAULT_HTML = SCRIPT_DIR / "aquarium_zoo_log_v2.html"
+DEFAULT_HTML = SCRIPT_DIR / "index.html"
 SCRIPT_TAG_ID = "site-data"
 
 
