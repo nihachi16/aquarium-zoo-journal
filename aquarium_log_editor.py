@@ -273,6 +273,7 @@ def main(page: ft.Page):
             controls["name"] = text_field("施設名", str(record.get("name", "") if record else ""))
             controls["type"] = text_field("種別（例：水族館、動物園）", str(record.get("type", "") if record else ""))
             controls["location"] = text_field("所在地", str(record.get("location", "") if record else ""))
+            controls["mapUrl"] = text_field("GoogleマップURL", str(record.get("mapUrl", "") if record else ""))
             controls["summary"] = text_field(
                 "summary（トップページに表示する短い紹介）",
                 str(record.get("summary", "") if record else ""),
@@ -284,8 +285,13 @@ def main(page: ft.Page):
                 multiline=True, min_lines=3, max_lines=6,
             )
             form_area.controls.extend([
-                controls["id"], controls["name"], controls["type"],
-                controls["location"], controls["summary"], controls["description"],
+                controls["id"],
+                controls["name"],
+                controls["type"],
+                controls["location"],
+                controls["mapUrl"],
+                controls["summary"],
+                controls["description"],
             ])
         else:
             form_area.controls.append(section_title("訪問記録"))
@@ -381,6 +387,7 @@ def main(page: ft.Page):
                 "name": (c["name"].value or "").strip(),
                 "type": (c["type"].value or "").strip(),
                 "location": (c["location"].value or "").strip(),
+                "mapUrl": (c["mapUrl"].value or "").strip(),
                 "summary": (c["summary"].value or "").strip(),
                 "description": (c["description"].value or "").strip(),
             }
